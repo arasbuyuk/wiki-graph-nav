@@ -1,4 +1,7 @@
-"""Tests for BFS: small hand-made graphs, plus random graphs checked against Floyd-Warshall."""
+"""Tests for BFS: small hand-made graphs, plus random graphs checked against Floyd-Warshall.
+
+The random graphs come from the random_graph fixture in conftest.py.
+"""
 
 from itertools import pairwise
 
@@ -75,28 +78,10 @@ def test_invalid_index(g):
         bfs(g, -1, 0)
 
 
-def floyd_warshall(n, sources, targets):
-    """All-pairs shortest distances, computed in a completely different way than BFS."""
-    dist = np.full((n, n), np.inf)
-    np.fill_diagonal(dist, 0)
-    dist[sources, targets] = np.minimum(dist[sources, targets], 1)
-    for k in range(n):
-        dist = np.minimum(dist, dist[:, [k]] + dist[[k], :])
-    return dist
-
-
-@pytest.mark.parametrize("seed", range(5))
-def test_random_graphs_match_floyd_warshall(seed):
-    rng = np.random.default_rng(seed)
-    n, m = 25, 50
-    sources = rng.integers(0, n, m)
-    targets = rng.integers(0, n, m)
-    g = Graph.from_edges(range(n), [str(i) for i in range(n)], sources, targets)
-    dist = floyd_warshall(n, sources, targets)
-    edges = set(zip(sources.tolist(), targets.tolist(), strict=True))
-
-    for s in range(n):
-        for t in range(n):
+def test_random_graphs_match_floyd_warshall(random_graph):
+    g, dist, edges = random_graph
+    for s in range(g.num_nodes):
+        for t in range(g.num_nodes):
             r = bfs(g, s, t)
             if np.isinf(dist[s, t]):
                 assert not r.found

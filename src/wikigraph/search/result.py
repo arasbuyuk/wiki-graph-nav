@@ -21,6 +21,6 @@ class SearchResult:
         return self.path is not None
 
     @property
-    def hops(self) -> int:
+    def hops(self) -> int | None:
         """Number of clicks on the path (one less than the number of articles)."""
         return None if self.path is None else len(self.path) - 1
