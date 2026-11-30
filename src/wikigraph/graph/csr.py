@@ -105,6 +105,36 @@ class Graph:
     def __repr__(self) -> str:
         return f"Graph({self.num_nodes:,} articles, {self.num_edges:,} edges)"
 
+    def neighbours_of_many(self, nodes: np.ndarray) -> np.ndarray:
+        """All neighbours of all the given articles, in one array (with repeats).
+
+        Same as np.concatenate([self.neighbours(i) for i in nodes]), but without a
+        Python loop: we compute every position in targets we need, then read them at once.
+        """
+        nodes = np.asarray(nodes, dtype=np.int64)
+        starts = self.offsets[nodes]
+        lengths = self.offsets[nodes + 1] - starts
+        ends = np.cumsum(lengths)
+
+        first_p = ends - lengths
+        shift = np.repeat(starts - first_p, lengths)
+        # starts - first_p = [10, 37]: per article, "targets position minus output position"
+        # repeat 3× and 2×  → [10, 10, 10, 37, 37]
+        return self.targets[np.arange(ends[-1] if len(ends) else 0) + shift]
+
+    def reverse(self) -> "Graph":
+        """The same articles with every link flipped.
+
+        In the reversed graph, the neighbours of i are the articles that link TO i.
+        """
+        n = self.num_nodes
+        sources = np.repeat(np.arange(n, dtype=np.int32), np.diff(self.offsets))
+
+        order = np.argsort(self.targets, kind="stable")
+        offsets = np.zeros(n + 1, dtype=self.offsets.dtype)
+        np.cumsum(np.bincount(self.targets, minlength=n), out=offsets[1:])
+        return Graph(self.page_ids, self.titles, offsets, sources[order])
+
 
 def _to_index(ids: np.ndarray, id_to_index: np.ndarray) -> np.ndarray:
     """Translate page_ids to indices. Fails if an id is not an article."""
