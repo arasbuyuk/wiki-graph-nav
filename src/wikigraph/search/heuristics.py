@@ -63,3 +63,30 @@ class Perimeter:
         self._h = np.where(inside, dist, outside).astype(np.float64)
         self.backward_visited = int(inside.sum())
         self._goal = goal
+
+
+class MaxOf:
+    """The largest estimate of several heuristics, article by article.
+
+    Admissible if every part is: each part's estimate is at most the true distance, so
+    the largest one is too. Consistent if every part is consistent. At least as good as
+    the best part, as it never estimates less than any of them.
+
+    backward_visited adds up the per-query cost of the parts that have one (Perimeter),
+    so in a fair comparison a combination is charged for everything its parts do.
+    """
+
+    def __init__(self, *parts: Heuristic):
+        if not parts:
+            raise ValueError("need at least one heuristic")
+        self.parts = parts
+
+    def __call__(self, nodes: np.ndarray, goal: int) -> np.ndarray:
+        estimate = self.parts[0](nodes, goal)
+        for part in self.parts[1:]:
+            estimate = np.maximum(estimate, part(nodes, goal))
+        return estimate
+
+    @property
+    def backward_visited(self) -> int:
+        return sum(getattr(part, "backward_visited", 0) for part in self.parts)
