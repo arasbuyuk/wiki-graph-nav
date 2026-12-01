@@ -29,14 +29,16 @@ def astar(graph: Graph, start: int, goal: int, heuristic: Heuristic) -> SearchRe
     dist[start] = 0
     parent[start] = start
 
-    # Priority queue of (f, -g, article), where f = g + h is the estimated total length
-    # of a path through that article. heapq always pops the smallest tuple: smallest f
-    # first, and among equal f the largest g, i.e. the article furthest along.
-    heap = [(h_start, 0, start)]
+    # Priority queue of (f, -g, not_goal, article), where f = g + h is the estimated total
+    # length of a path through that article. heapq always pops the smallest tuple: smallest
+    # f first, among equal f the largest g (the article furthest along), and among those
+    # the goal (False < True). Without that last rule the goal waits behind every other
+    # article with the same f and g, sorted by index, and A* expands them all for nothing.
+    heap = [(h_start, 0, start != goal, start)]
     expanded = 0
 
     while heap:
-        _, neg_g, u = heapq.heappop(heap)
+        _, neg_g, _, u = heapq.heappop(heap)
         if -neg_g != dist[u]:
             continue  # outdated entry: u was pushed again later with a shorter distance
 
@@ -57,6 +59,6 @@ def astar(graph: Graph, start: int, goal: int, heuristic: Heuristic) -> SearchRe
         estimates = heuristic(better, goal)
         for v, h in zip(better.tolist(), estimates.tolist(), strict=True):
             if h != np.inf:
-                heapq.heappush(heap, (g_new + h, -g_new, v))
+                heapq.heappush(heap, (g_new + h, -g_new, v != goal, v))
 
     return SearchResult(path=None, expanded=expanded)
