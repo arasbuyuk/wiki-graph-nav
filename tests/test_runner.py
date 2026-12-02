@@ -11,6 +11,7 @@ from wikigraph.evaluation.runner import (
     always,
     astar_search,
     bfs_search,
+    bidirectional_search,
     run_all,
     run_method,
 )
@@ -27,6 +28,14 @@ def test_one_row_per_pair_with_the_true_distances(random_graph):
     assert table["hops"].to_pylist() == pairs["distance"].to_pylist()  # exact=True passed
     assert set(table["method"].to_pylist()) == {"bfs"}
     assert min(table["seconds"].to_pylist()) >= 0
+
+
+def test_bidirectional_search_passes_the_exact_check(random_graph):
+    g, _, _ = random_graph
+    pairs = sample_pairs(g, 15)
+    table = run_method("bidi", bidirectional_search(g, g.reverse()), pairs)
+    assert table["hops"].to_pylist() == pairs["distance"].to_pylist()
+    assert set(table["backward"].to_pylist()) == {0}  # both sides are counted in expanded
 
 
 def test_work_is_expanded_plus_backward(random_graph):

@@ -12,7 +12,13 @@ import pyarrow as pa
 import pyarrow.csv as pacsv
 
 from wikigraph.evaluation.pairs import load_pairs
-from wikigraph.evaluation.runner import always, astar_search, bfs_search, run_all
+from wikigraph.evaluation.runner import (
+    always,
+    astar_search,
+    bfs_search,
+    bidirectional_search,
+    run_all,
+)
 from wikigraph.graph import Graph
 from wikigraph.search import ALT, MaxOf, Perimeter, select_landmarks, zero_heuristic
 
@@ -52,14 +58,21 @@ def main() -> None:
     pacsv.write_csv(pa.Table.from_pylist(preprocessing), OUT / "preprocessing.csv")
 
     # The methods, cheapest first, so the first results arrive early
-    methods = {"bfs": bfs_search(graph)}
+    methods = {"bfs": bfs_search(graph), "bidirectional-bfs": bidirectional_search(graph, reverse)}
 
     for k in (0, 1, 2):
         methods[f"perimeter-k{k}"] = astar_search(graph, partial(Perimeter, reverse, k))
-    best_alt = alts["alt-farthest-16"]  # a guess: change it once the ALT results are in
+
+    first_guess = alts["alt-farthest-16"]  # a guess: change it once the ALT results are in
     methods["max-perimeter-k1-alt-farthest-16"] = astar_search(
-        graph, lambda: MaxOf(Perimeter(reverse, 1), best_alt)
+        graph, lambda: MaxOf(Perimeter(reverse, 1), first_guess)
     )
+
+    best_alt = alts["alts-degree-32"]
+    methods["max-perimeter-k2-alt-degree-32"] = astar_search(
+        graph, lambda: MaxOf(Perimeter(reverse, 2), best_alt)
+    )
+
     for name, alt in alts.items():
         methods[name] = astar_search(graph, always(alt))
     methods["astar-zero"] = astar_search(graph, always(zero_heuristic))

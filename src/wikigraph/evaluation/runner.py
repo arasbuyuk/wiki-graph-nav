@@ -14,7 +14,7 @@ import pyarrow.csv as pacsv
 from tqdm import tqdm
 
 from wikigraph.graph import Graph
-from wikigraph.search import SearchResult, astar, bfs
+from wikigraph.search import SearchResult, astar, bfs, bidirectional_bfs
 from wikigraph.search.distances import UNREACHED
 from wikigraph.search.heuristics import Heuristic
 
@@ -24,6 +24,13 @@ Search = Callable[[int, int], tuple[SearchResult, int]]
 def bfs_search(graph: Graph) -> Search:
     def search(start: int, goal: int) -> tuple[SearchResult, int]:
         return bfs(graph, start, goal), 0
+
+    return search
+
+
+def bidirectional_search(graph: Graph, reverse: Graph) -> Search:
+    def search(start: int, goal: int) -> tuple[SearchResult, int]:
+        return bidirectional_bfs(graph, reverse, start, goal), 0
 
     return search
 
