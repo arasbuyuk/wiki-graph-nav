@@ -49,3 +49,37 @@ def load_embeddings(path: str | Path, graph: Graph) -> np.ndarray:
             f"{path} was made for a different graph; run scripts/embed_titles.py again"
         )
     return vectors
+
+
+class Embedding:
+    """Inadmissible heuristic: the less an article means what the goal means, the further.
+
+    h(v) = scale * (1 - cos(v, goal)), with one embedding vector per article (row i =
+    article index i, normalized, as load_embeddings returns them).
+
+    1 - cos is 0 for the same meaning and about 1 for unrelated articles, so scale says
+    how many clicks "unrelated" is worth. It plays the role of the weight w in weighted
+    A* (f = g + w * h): small scale behaves almost like BFS, large scale almost like a
+    greedy search that always follows the most similar article.
+
+    Not admissible: two unrelated articles can be one click apart, so A* may return a
+    path longer than the shortest one. Never inf either, so on unreachable pairs A*
+    searches everything it can reach, like BFS.
+    """
+
+    def __init__(self, vectors: np.ndarray, scale: float = 1.0):
+        if scale < 0:
+            raise ValueError("scale must be >= 0")
+        self.vectors = vectors
+        self.scale = scale
+
+    def __call__(self, nodes: np.ndarray, goal: int) -> np.ndarray:
+        # float16 is only for storage: numpy multiplies float16 slowly and imprecisely,
+        # so the few rows needed right now are converted to float32 first
+        goal_vector = self.vectors[goal].astype(np.float32)
+        similarity = self.vectors[nodes].astype(np.float32) @ goal_vector
+
+        h = self.scale * (1.0 - similarity.astype(np.float64))
+        h = np.maximum(h, 0.0)  # rounding can make cos a tiny bit larger than 1
+        h[nodes == goal] = 0.0  # exactly 0 at the goal, whatever the rounding
+        return h
