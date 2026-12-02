@@ -68,7 +68,7 @@ def main() -> None:
         graph, lambda: MaxOf(Perimeter(reverse, 1), first_guess)
     )
 
-    best_alt = alts["alt-degree-32"]
+    best_alt = alts["alt-degree-32"]  # the best ALT variant in the first run
     methods["max-perimeter-k2-alt-degree-32"] = astar_search(
         graph, lambda: MaxOf(Perimeter(reverse, 2), best_alt)
     )
