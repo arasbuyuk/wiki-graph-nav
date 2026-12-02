@@ -77,3 +77,14 @@ def test_invalid_index():
     g = Graph.from_edges([0, 1], list("ab"), [0], [1])
     with pytest.raises(IndexError):
         astar(g, 0, 2, zero_heuristic)
+
+
+def test_zero_heuristic_expands_exactly_the_articles_closer_than_the_goal(random_graph):
+    # With h = 0, A* must expand every article closer to the start than the goal (f < d),
+    # and nothing at the goal's distance: there the goal is taken out first.
+    g, dist, _ = random_graph
+    for s in range(g.num_nodes):
+        for t in range(g.num_nodes):
+            if s != t and not np.isinf(dist[s, t]):
+                r = astar(g, s, t, zero_heuristic)
+                assert r.expanded == (dist[s] < dist[s, t]).sum()
