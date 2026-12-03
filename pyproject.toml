@@ -20,6 +20,9 @@ dev = [
     "pandas>=3.1.2",
     "matplotlib>=3.11.2",
 ]
+embed = [
+    "sentence-transformers>=6.3.0",
+]
 
 [build-system]
 requires = ["hatchling"]
