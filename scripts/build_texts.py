@@ -1,7 +1,7 @@
 """Build texts.parquet: the text to embed for every article, from the CirrusSearch dump.
 
-Row i = article index i of the graph (same order as pages.parquet). Download the dump first,
-see the docstring of src/wikigraph/ingest/cirrus.py.
+Row i = article index i of the graph (same order as pages.parquet). Download the dump first:
+  uv run python scripts/download_data.py --cirrus <date>
 """
 
 import time

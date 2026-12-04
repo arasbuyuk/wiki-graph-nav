@@ -38,9 +38,12 @@ Data is **never committed** – everyone downloads it locally:
 ```bash
 uv run python scripts/download_data.py              # simplewiki (small, for development)
 uv run python scripts/download_data.py --wiki enwiki   # full English Wikipedia (many GB)
+uv run python scripts/download_data.py --cirrus 20261129   # + article texts (CirrusSearch)
 ```
 
 Files land in `data/raw/`. Develop on `simplewiki`, run final experiments on `enwiki`.
+The CirrusSearch dump (for the text embeddings) is published weekly; pick a date from
+https://dumps.wikimedia.org/other/cirrus_search_index/ (the folder must contain `_SUCCESS`).
 
 ## Project structure
 

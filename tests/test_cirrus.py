@@ -9,6 +9,7 @@ from wikigraph.ingest.cirrus import (
     build_texts,
     clean_text,
     iter_articles,
+    parse_dump_listing,
 )
 
 NOTICE = (
@@ -96,3 +97,28 @@ def test_build_texts_follows_graph_order(dump):
         "text": ["Belgrade.", "Banana.", "Stub", "New page"],
         "source": ["text", "opening_text", "title", "title"],
     }
+
+
+LISTING = """<html><head><title>Index of /other/cirrus_search_index/20261129/</title></head><body>
+<a href="../">../</a>
+<a href="_SUCCESS">_SUCCESS</a>                22-Nov-2026 10:40       0
+<a href="simplewiki_content-20261129-00001.json.bz2">simplewiki_content-20261129-00001.js..&gt;</a>
+<a href="simplewiki_content-20261129-00000.json.bz2">simplewiki_content-20261129-00000.js..&gt;</a>
+</body></html>"""
+
+
+def test_parse_dump_listing_finds_part_files_in_order():
+    assert parse_dump_listing(LISTING) == [
+        "simplewiki_content-20261129-00000.json.bz2",
+        "simplewiki_content-20261129-00001.json.bz2",
+    ]
+
+
+def test_parse_dump_listing_needs_success_file():
+    with pytest.raises(ValueError, match="not finished"):
+        parse_dump_listing(LISTING.replace('href="_SUCCESS"', 'href="other"'))
+
+
+def test_parse_dump_listing_needs_files():
+    with pytest.raises(ValueError, match="no .json.bz2"):
+        parse_dump_listing('<a href="_SUCCESS">_SUCCESS</a>')

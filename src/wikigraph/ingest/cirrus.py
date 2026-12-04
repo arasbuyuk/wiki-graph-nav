@@ -80,3 +80,17 @@ def build_texts(paths: Iterable[str | Path], page_ids: list[int], titles: list[s
             "source": pa.array(sources, pa.string()),
         }
     )
+
+
+def parse_dump_listing(html: str) -> list[str]:
+    """The part files on the web page of one dump folder, e.g. [...-00000.json.bz2].
+
+    The folder is listed as a plain HTML page with one link per file. Wikimedia writes the
+    file _SUCCESS last, so without it the dump of that date is not finished yet.
+    """
+    if 'href="_SUCCESS"' not in html:
+        raise ValueError("no _SUCCESS file: this dump is not finished (or the date is wrong)")
+    names = sorted(set(re.findall(r'href="([^"/]+\.json\.bz2)"', html)))
+    if not names:
+        raise ValueError("no .json.bz2 files in this folder")
+    return names
