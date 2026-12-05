@@ -21,8 +21,7 @@ dist/
 # Jupyter
 .ipynb_checkpoints/
 
-# Results / logs
-results/
+logs
 *.log
 
 # Secrets & local config
