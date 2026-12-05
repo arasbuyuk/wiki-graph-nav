@@ -21,6 +21,7 @@ dev = [
     "matplotlib>=3.11.2",
 ]
 embed = [
+    "gensim>=4.4.0",
     "sentence-transformers>=6.3.0",
 ]
 
