@@ -124,6 +124,15 @@ if result.found:
     print(f"{result.hops} clicks, {result.expanded} articles examined")
 ```
 
+Output:
+
+```
+Pizza -> Germany -> Albert_Einstein
+2 clicks, 39 articles examined
+```
+
+ALT never overestimates, so no shorter path exists in this graph.
+
 <details>
 <summary><b>Reproduce the evaluation</b></summary>
 
